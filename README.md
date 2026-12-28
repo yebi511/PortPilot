@@ -1,5 +1,11 @@
 # PortPilot
-Open-source SFTP Client for macOS
+
+PortPilot 是一款开源的 macOS SFTP 客户端，支持在 Mac 和多台服务器之间拖放文件、并行传输。
+
+- **多级跳板机**：导入 `ProxyJump` 配置，或在界面中直接调整跳板机顺序。
+- **断点续传**：断网或重启后恢复传输队列，续传前逐字节核对已传内容。
+
+![PortPilot 主界面，展示本地和远程文件、服务器标签页及并行传输队列（示例数据）](docs/images/portpilot.png)
 
 ## 开发环境
 
