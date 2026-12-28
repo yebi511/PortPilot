@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PortPilot Drag Probe</title>
+    <style>
+      :root { font: 14px -apple-system, sans-serif; color-scheme: light dark; }
+      body { margin: 24px; }
+      h1 { font-size: 20px; }
+      button { padding: 8px; margin: 4px 3px 4px 0; }
+      .zone { border: 1px dashed #888; padding: 16px; margin: 16px 0; }
+      #source { cursor: grab; user-select: none; }
+      #status { overflow-wrap: anywhere; }
+    </style>
+  </head>
+  <body>
+    <h1>Finder drag verification</h1>
+    <div id="target" class="zone" data-file-drop-target>Drop a local file here</div>
+    <button data-kind="file">Arm file</button>
+    <button data-kind="folder">Arm folder</button>
+    <button data-kind="failure">Arm failure</button>
+    <div id="source" class="zone">Drag this promised file to Finder</div>
+    <p id="status" role="status">Ready to test</p>
+    <p id="drag-state" role="status"></p>
+    <script type="module">
+      import { Call, Events } from '/wails/runtime.js';
+      const status = document.querySelector('#status');
+      for (const button of document.querySelectorAll('[data-kind]')) {
+        button.addEventListener('click', async () => {
+          try {
+            await Call.ByName('main.ProbeService.Arm', button.dataset.kind);
+            status.textContent = 'Armed: drag the source';
+          } catch (error) {
+            status.textContent = String(error);
+          }
+        });
+      }
+      Events.On('probe:dropped', event => {
+        status.textContent = 'Received: ' + event.data.join(', ');
+      });
+      Events.On('probe:result', event => {
+        status.textContent = event.data;
+      });
+      Events.On('probe:drag-state', event => {
+        document.querySelector('#drag-state').textContent = 'Native drag: ' + event.data;
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,53 @@
+version: '3'
+
+tasks:
+  prepare:embed:
+    internal: true
+    run: once
+    cmds:
+      - mkdir -p frontend/dist
+      - touch frontend/dist/.gitkeep
+
+  go:mod:download:
+    internal: true
+    run: once
+    deps:
+      - prepare:embed
+    cmds:
+      - go mod download
+
+  install:frontend:deps:
+    dir: frontend
+    run: once
+    sources:
+      - package.json
+      - pnpm-lock.yaml
+    generates:
+      - node_modules/.modules.yaml
+    cmds:
+      - pnpm install --frozen-lockfile
+
+  generate:bindings:
+    run: once
+    deps:
+      - go:mod:download
+    cmds:
+      - wails3 generate bindings -f '{{.BUILD_FLAGS}}' -clean=true -ts -i
+
+  build:frontend:
+    run: once
+    dir: frontend
+    deps:
+      - install:frontend:deps
+      - task: generate:bindings
+        vars:
+          BUILD_FLAGS: '{{.BUILD_FLAGS}}'
+    cmds:
+      - 'pnpm run {{if eq .DEV "true"}}build:dev{{else}}build{{end}}'
+
+  dev:frontend:
+    dir: frontend
+    deps:
+      - install:frontend:deps
+    cmds:
+      - pnpm run dev --port {{.VITE_PORT}} --strictPort

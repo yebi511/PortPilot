@@ -1,0 +1,9 @@
+.DS_Store
+.build/
+.task/
+.wails/
+.pnpm-store/
+bin/
+frontend/dist/
+frontend/node_modules/
+frontend/bindings/

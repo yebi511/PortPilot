@@ -1,0 +1,56 @@
+x-ssh-server: &ssh-server
+  image: portpilot-ssh-fixture:alpine-3.23
+  volumes:
+    - ${PORTPILOT_FIXTURE_DIR:?Run tests/ssh/fixture.sh}/authorized_keys:/fixture/authorized_keys:ro
+  healthcheck:
+    test: ["CMD-SHELL", "ssh-keyscan -T 2 127.0.0.1 >/dev/null 2>&1"]
+    interval: 2s
+    timeout: 3s
+    retries: 15
+
+services:
+  direct:
+    <<: *ssh-server
+    build:
+      context: .
+    hostname: direct
+    networks: [edge]
+    ports: ["127.0.0.1::22"]
+  jump-a:
+    <<: *ssh-server
+    hostname: jump-a
+    networks: [edge, middle]
+    ports: ["127.0.0.1::22"]
+  single-target:
+    <<: *ssh-server
+    hostname: single-target
+    networks: [middle]
+  jump-b:
+    <<: *ssh-server
+    hostname: jump-b
+    networks: [middle, private]
+  target:
+    <<: *ssh-server
+    hostname: target
+    networks: [private]
+  deny-jump:
+    <<: *ssh-server
+    hostname: deny-jump
+    networks: [edge, middle]
+    ports: ["127.0.0.1::22"]
+    environment:
+      PORTPILOT_DISABLE_FORWARDING: "1"
+  no-sftp:
+    <<: *ssh-server
+    hostname: no-sftp
+    networks: [edge]
+    ports: ["127.0.0.1::22"]
+    environment:
+      PORTPILOT_DISABLE_SFTP: "1"
+
+networks:
+  edge: {}
+  middle:
+    internal: true
+  private:
+    internal: true
